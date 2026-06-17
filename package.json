@@ -1,13 +1,4 @@
-{
-  "name": "news-subscription-bot-cloudflare-worker",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
-  },
-  "devDependencies": {
-    "wrangler": "latest"
-  }
-}
+node_modules/
+.dev.vars
+.env
+.wrangler/

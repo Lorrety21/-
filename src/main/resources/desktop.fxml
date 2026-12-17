@@ -1,0 +1,15 @@
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" stylesheets="@style.css">
+ <top>
+  <HBox spacing="16" alignment="CENTER_LEFT" styleClass="header">
+   <Label text="↗  Курс" styleClass="brand"/>
+   <Label text="Учебная биржа"/>
+   <Region HBox.hgrow="ALWAYS"/>
+   <Button fx:id="back" text="Главное меню" onAction="#menu" visible="false"/>
+   <Button fx:id="exit" text="Выйти" onAction="#login" visible="false"/>
+  </HBox>
+ </top>
+ <center><StackPane fx:id="body" style="-fx-padding: 16 32;"/></center>
+ <bottom><Label fx:id="message" wrapText="true" style="-fx-padding: 4 32 16 32; -fx-font-weight:bold;"/></bottom>
+</BorderPane>

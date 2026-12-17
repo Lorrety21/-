@@ -1,0 +1,19 @@
+.root { -fx-background-color:#eff4f5; -fx-font-size:15px; -fx-text-fill:#163341; }
+.label { -fx-text-fill:#244455; }
+.header { -fx-background-color:#102e3b; -fx-padding:14 32; }
+.header .label { -fx-text-fill:#b4d2d7; }
+.header .brand { -fx-text-fill:#61e5be; -fx-font-size:24; -fx-font-weight:bold; }
+.card { -fx-padding:24; -fx-background-color:white; -fx-background-radius:18; }
+.title { -fx-font-size:25; -fx-font-weight:bold; }
+.balance { -fx-padding:30; -fx-text-fill:white; -fx-font-size:26; -fx-background-radius:16; -fx-background-color:linear-gradient(to right,#11505a,#088772); }
+.button, .combo-box { -fx-background-radius:9; -fx-background-color:#e1eeef; -fx-text-fill:#123d47; -fx-padding:10 18; -fx-cursor:hand; -fx-font-weight:bold; }
+.button:hover { -fx-opacity:0.82; }
+.primary { -fx-background-color:#067761; -fx-text-fill:white; }
+.sell { -fx-background-color:#ffeaec; -fx-text-fill:#a0354f; }
+.text-field { -fx-padding:10; -fx-background-color:#f0f5f7; -fx-background-radius:8; -fx-prompt-text-fill:#536f79; }
+.text-field:focused { -fx-border-color:#088772; -fx-border-radius:8; -fx-padding:9; }
+.chart-series-line { -fx-stroke:#088772; -fx-stroke-width:3; }
+.chart-plot-background,.table-view,.column-header,.column-header-background { -fx-background-color:white; }
+.table-cell { -fx-alignment:center; -fx-border-color:transparent; }
+.table-row-cell:odd { -fx-background-color:#f2f7f8; }
+.table-row-cell:selected { -fx-background-color:#19796e; }

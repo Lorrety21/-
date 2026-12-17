@@ -1,6 +1,0 @@
-name = "news-subscription-bot"
-main = "src/index.js"
-compatibility_date = "2026-06-17"
-
-[vars]
-BOT_USERNAME = "your_bot_username_without_at"

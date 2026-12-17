@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Курс • Учебная биржа</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:24px;color:#142f30;background:#f2f6f5;font:16px system-ui}
+header,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:32px}
+strong{font-size:23px;letter-spacing:-1px}strong i{background:#0b7563;color:white;padding:3px 9px;border-radius:10px}
+article,form,nav button{background:white;padding:26px;border-radius:22px;border:1px solid #dfe8e6;margin-bottom:16px}
+form{max-width:470px;margin:6vh auto}h1{font-size:28px;margin:0 0 20px}small,label,p{color:#587270}
+label{display:block;margin:16px 0;font-size:14px}input,select,button{padding:13px;border:1px solid #cadad7;border-radius:11px;font:inherit;color:inherit;background:white}
+input{display:block;margin-top:5px;width:100%;font-size:16px}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.93)}
+.primary,#banner{background:#07574f;color:white;border:0}form button{width:100%}#banner{padding:36px;background:radial-gradient(circle at 95% 140%,#189b80,transparent 58%),#073f40}
+#banner small{color:#acf3d8}#total{font-size:38px;margin-top:10px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+nav button{text-align:left;font-size:21px}nav span{display:block;color:#07826b;margin-bottom:24px;font-size:30px}
+nav small{display:block;font-weight:400;font-size:14px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:12px 0;text-align:right;border-bottom:1px solid #e6edeb}
+td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#587270}#quantity{width:95px;margin:0}
+.up{color:#008368}.down{color:#ba4051}canvas{width:100%;height:210px;display:block;margin:12px 0}
+output{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#193e41;color:white;border-radius:12px;padding:14px;z-index:2}output:empty,[hidden]{display:none}
+@media(max-width:550px){body{padding:12px}article,form{padding:16px}td{font-size:14px}#total{font-size:29px}}
+</style>
+<header><strong><i>↗</i> Курс</strong><small>Учебная биржа</small><button id="back" hidden>← Главное меню</button><button id="exit" hidden>Выйти</button></header>
+<section id="login">
+<form id="auth"><h1>Вход на площадку</h1>
+<label>Почта<input name="email" type="email" required autocomplete="username"></label>
+<label>Пароль<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="primary">Войти</button><p>Учебный счёт · 100 000 ₽ при первом входе</p>
+<small>demo@example.com · Invest2026</small></form>
+</section>
+<section id="menu" hidden><h1 id="welcome"></h1>
+<article id="banner"><small>Стоимость портфеля с учётом рублей</small><div id="total"></div><div id="cash"></div></article>
+<nav><button data-page="account"><span>◎</span>Аккаунт<small>Данные и пароль</small></button>
+<button data-page="finance"><span>₽</span>Финансы<small>Остатки и стоимость</small></button>
+<button data-page="chart"><span>↗</span>График<small>Курсы и сделки</small></button></nav>
+</section>
+<section id="account" hidden><form id="profile"><h1>Аккаунт</h1>
+<label>ФИО<input name="name" required maxlength="120"></label>
+<label>Телефон<input name="phone" type="tel" required maxlength="32"></label>
+<label>Почта<input name="email" type="email" required maxlength="150"></label>
+<label>Новый пароль<input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Оставьте пустым, чтобы сохранить"></label>
+<button class="primary">Сохранить</button></form></section>
+<section id="finance" hidden><h1>Финансы</h1><article>
+<table><thead><tr><th>Валюта</th><th>Количество</th><th>Стоимость</th></tr></thead><tbody id="assets"></tbody></table>
+<p id="sum"></p></article></section>
+<section id="chart" hidden><article>
+<div class="row"><select id="currency" aria-label="Валюта"><option>USD</option><option>EUR</option><option>CNY</option><option>GBP</option></select>
+<strong id="price"></strong><small>● Симуляция каждые 2 с</small></div>
+<canvas id="plot"></canvas>
+<table><thead><tr><th>Валюта</th><th>Курс</th><th>Изменение</th></tr></thead><tbody id="market"></tbody></table>
+</article><article><div id="available"></div><p id="cost"></p>
+<div class="row">Количество<input type="number" id="quantity" min="1" max="1000000" value="1" aria-label="Количество">
+<button class="primary" id="buy">Купить</button><button id="sell">Продать</button></div></article></section>
+<output></output>
+<script>
+const $=id=>document.getElementById(id)
+const rub=n=>(n/100).toLocaleString('ru-RU',{style:'currency',currency:'RUB'})
+let token='', user, rates={}, points=[], timer
+function notice(msg){
+  clearTimeout(timer)
+  document.querySelector('output').textContent=msg
+  timer=setTimeout(()=>document.querySelector('output').textContent='',3500)
+}
+async function api(path,data={}){
+  const res=await fetch('/'+path,{method:'POST',headers:{Authorization:token,'Content-Type':'application/json'},body:JSON.stringify(data)})
+  const result=await res.json()
+  if(!res.ok) throw Error(result.error)
+  return result
+}
+window.onunhandledrejection=e=>notice(e.reason.message)
+function show(id){
+  document.querySelectorAll('section').forEach(el=>el.hidden=el.id!==id)
+  $('back').hidden=['login','menu'].includes(id)
+  $('exit').hidden=id==='login'
+  if(id==='account'){
+    $('profile').reset()
+    for(const key of ['name','phone','email']) $('profile').elements[key].value=user[key]
+  }
+  if(id!=='login') render()
+}
+$('back').onclick=()=>show('menu')
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.page))
+$('auth').onsubmit=async e=>{
+  e.preventDefault()
+  token=(await api('login',Object.fromEntries(new FormData(e.target)))).token
+  e.target.reset()
+  user=await api('state')
+  await update()
+  show('menu')
+}
+$('exit').onclick=async()=>{await api('logout'); location.reload()}
+$('profile').onsubmit=async e=>{
+  e.preventDefault()
+  await api('profile',Object.fromEntries(new FormData(e.target)))
+  user=await api('state')
+  show('menu')
+  notice('Данные сохранены')
+}
+async function deal(sign){
+  const currency=$('currency').value, quantity=$('quantity').valueAsNumber
+  if(!Number.isInteger(quantity)||quantity<1||quantity>1000000) return notice('Введите целое число от 1 до 1 000 000')
+  const price=rates[currency]
+  $('buy').disabled=$('sell').disabled=true
+  try{
+    await api('trade',{currency,quantity:sign*quantity,price})
+    notice((sign>0?'Куплено ':'Продано ')+quantity+' '+currency+' за '+rub(price*quantity))
+    user=await api('state')
+    render()
+  } finally { $('buy').disabled=$('sell').disabled=false }
+}
+$('buy').onclick=()=>deal(1)
+$('sell').onclick=()=>deal(-1)
+$('quantity').oninput=$('currency').onchange=()=>render()
+function draw(c){
+  const canvas=$('plot'), w=canvas.clientWidth,h=canvas.clientHeight
+  const ctx=canvas.getContext('2d')
+  canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2)
+  const values=points.map(p=>p.rates[c]), min=Math.min(...values)-10,max=Math.max(...values)+10
+  ctx.fillStyle='#56716e';ctx.font='12px system-ui'
+  for(let i=0;i<5;i++){
+    const y=12+i*(h-45)/4
+    ctx.fillText(((max-(max-min)*i/4)/100).toFixed(2),0,y+4)
+    ctx.fillStyle='#dfebe8';ctx.fillRect(53,y,w-53,1);ctx.fillStyle='#56716e'
+  }
+  ctx.fillText(points[0].time,53,h-4)
+  ctx.fillText(points.at(-1).time,w-53,h-4)
+  ctx.strokeStyle='#008670';ctx.lineWidth=2.5;ctx.beginPath()
+  let x,y
+  values.forEach((v,i)=>{
+    x=54+(w-62)*i/Math.max(1,values.length-1)
+    y=12+(max-v)*(h-45)/(max-min)
+    ctx.lineTo(x,y)
+  })
+  ctx.stroke();ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle='#008670';ctx.fill()
+}
+function render(){
+  const c=$('currency').value
+  $('welcome').textContent='Здравствуйте, '+user.name
+  let total=user.cash
+  $('assets').replaceChildren()
+  function row(id,items,cls=''){
+    const tr=$(id).insertRow()
+    for(const item of items) tr.insertCell().textContent=item
+    tr.lastChild.className=cls
+  }
+  if(user.cash>0) row('assets',['RUB',user.cash/100,rub(user.cash)])
+  for(const [key,n] of Object.entries(user.amounts)){
+    total+=n*rates[key]
+    row('assets',[key,n,rub(n*rates[key])])
+  }
+  $('total').textContent=rub(total)
+  $('sum').textContent='Итого '+rub(total)
+  $('cash').textContent='Свободно '+rub(user.cash)
+  if($('chart').hidden) return
+  $('market').replaceChildren()
+  for(const [key,value] of Object.entries(rates)){
+    const diff=value-(points.at(-2)?.rates[key]??value)
+    row('market',[key,rub(value),(diff>0?'+':'')+rub(diff)],diff<0?'down':'up')
+  }
+  $('price').textContent=rub(rates[c])
+  $('available').textContent='Доступно '+rub(user.cash)+' · '+(user.amounts[c]||0)+' '+c
+  $('cost').textContent='Сумма сделки '+rub(rates[c]*Number($('quantity').value))
+  draw(c)
+}
+async function update(){
+  const next=await api('quotes')
+  if(JSON.stringify(next)===JSON.stringify(rates)) return
+  rates=next
+  points.push({rates,time:new Date().toLocaleTimeString('ru-RU')})
+  if(points.length>60) points.shift()
+  render()
+}
+setInterval(()=>{if(token&&user) update()},350)
+window.onresize=()=>{if(!$('chart').hidden) draw($('currency').value)}
+</script>
+</html>

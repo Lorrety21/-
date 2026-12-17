@@ -1,5 +1,0 @@
-name = "news-subscription-bot"
-main = "news_subscription_bot_cloudflare_worker/src/index.js"
-compatibility_date = "2026-06-17"
-[vars]
-BOT_USERNAME = "newshopworld_bot"

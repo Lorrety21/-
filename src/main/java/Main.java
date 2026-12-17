@@ -16,12 +16,12 @@ public class Main {
     static final Map<String,Integer> rates = new LinkedHashMap<>();
     static final Random random = new Random();
     static final SecureRandom secure = new SecureRandom();
-    static String password;
+    static String password, dbUser;
 
     static Connection connect() throws SQLException {
         return DriverManager.getConnection(
-            System.getenv().getOrDefault("DB_URL","jdbc:mysql://127.0.0.1:3306/investments?connectTimeout=4000"),
-            System.getenv().getOrDefault("DB_USER","investor"), password);
+            System.getenv().getOrDefault("DB_URL","jdbc:mysql://127.0.0.1:3306/investments?connectTimeout=4000&createDatabaseIfNotExist=true"),
+            dbUser, password);
     }
 
     static String resource(String name) throws Exception {
@@ -43,12 +43,24 @@ public class Main {
 
     static void initialize() throws Exception {
         password = System.getenv("DB_PASSWORD");
-        if (password == null && Files.exists(Path.of(".env"))) {
-            var props = new Properties();
+        var props = new Properties();
+        if (Files.exists(Path.of(".env"))) {
             try (var file = Files.newBufferedReader(Path.of(".env"))) { props.load(file); }
-            password = props.getProperty("DB_PASSWORD");
+            if (password == null) password = props.getProperty("DB_PASSWORD");
         }
-        if (password == null) throw new IllegalStateException("Задайте DB_PASSWORD");
+        dbUser = System.getenv().getOrDefault("DB_USER",props.getProperty("DB_USER", password == null ? "root" : "investor"));
+        if (password == null) {
+            if (System.console() != null) {
+                char[] input = System.console().readPassword("MySQL (%s): ", dbUser);
+                if (input != null) password = new String(input);
+            } else if (!java.awt.GraphicsEnvironment.isHeadless()) {
+                var field = new javax.swing.JPasswordField(24);
+                int result = javax.swing.JOptionPane.showConfirmDialog(null, field,
+                    "Пароль MySQL для " + dbUser, javax.swing.JOptionPane.OK_CANCEL_OPTION);
+                if (result == javax.swing.JOptionPane.OK_OPTION) password = new String(field.getPassword());
+            }
+            if (password == null) throw new IllegalStateException("Пароль MySQL не указан. Задайте DB_PASSWORD.");
+        }
         try (var db=connect(); var st=db.createStatement()) {
             for (String part : resource("schema.sql").split(";"))
                 if (!part.isBlank()) st.execute(part);

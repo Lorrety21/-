@@ -1,0 +1,38 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: spektr
+      MYSQL_USER: listener
+      MYSQL_PASSWORD: ${SPEKTR_PASSWORD:-local_spektr_demo}
+    volumes:
+      - catalog:/var/lib/mysql
+      - ./catalog.sql:/docker-entrypoint-initdb.d/catalog.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -ulistener spektr -e 'SELECT id FROM tracks LIMIT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  site:
+    image: eclipse-temurin:21-jre
+    working_dir: /app
+    command: ["java","-cp","spektr.jar:lib/*","Spektr"]
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      BIND: 0.0.0.0
+      DB_URL: jdbc:mysql://mysql:3306/spektr?connectTimeout=3000&socketTimeout=5000
+      DB_USER: listener
+      DB_PASSWORD: ${SPEKTR_PASSWORD:-local_spektr_demo}
+      INIT_DB: "0"
+    volumes:
+      - ./spektr.jar:/app/spektr.jar:ro
+      - ./lib:/app/lib:ro
+      - ./web:/app/web:ro
+      - ./audio:/app/audio:ro
+      - ./img:/app/img:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+volumes:
+  catalog:

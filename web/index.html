@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/img/1.webp"><title>Спектр — музыкальный плеер</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<button class="logo" data-tab="all"><i><b></b><b></b><b></b><b></b><b></b></i>Спектр</button>
+<nav><button data-tab="all" class="active">Главная</button><button data-tab="fav">Избранное</button><button data-tab="recent">История</button><button data-tab="own">Мои MP3</button></nav>
+<label class="search"><span data-icon="search"></span><input id="query" type="search" placeholder="Трек или исполнитель" aria-label="Поиск"></label>
+<button id="add" data-icon="plus" title="Добавить MP3"></button>
+</div></header>
+<main class="wrap">
+<section id="hero">
+<div class="eyebrow"><span data-icon="sound"></span> ПОДБОРКА СПЕКТРА</div>
+<h1 id="mix">Ночной драйв</h1><p id="subtitle"></p>
+<div class="actions"><button id="listen"><span data-icon="play"></span>Слушать</button><button id="random" data-icon="shuffle" title="Перемешать подборку"></button></div>
+<div class="arrows"><button id="left" data-icon="left" title="Предыдущая подборка"></button><button id="right" data-icon="right" title="Следующая подборка"></button></div>
+<div id="dots"></div>
+</section>
+<div class="heading"><h2 id="heading">Медиатека</h2><span id="count"></span>
+<label class="order"><span data-icon="sort"></span><select id="sort" aria-label="Сортировка"><option value="">По умолчанию</option><option value="title">По названию</option><option value="artist">По исполнителю</option><option value="seconds">По длительности</option></select></label></div>
+<div id="genres"></div>
+<div id="rows"></div>
+</main>
+<footer><div class="wrap deck">
+<div id="track"></div>
+<div class="center">
+<div class="controls"><button id="shuffle" data-icon="shuffle" title="Случайный порядок"></button><button id="prev" data-icon="prev" title="Предыдущий"></button><button id="play" data-icon="play" title="Играть"></button><button id="next" data-icon="next" title="Следующий"></button><button id="repeat" data-icon="repeat" title="Повтор трека"></button></div>
+<div class="progress"><time id="elapsed">0:00</time><input type="range" id="seek" value="0" min="0" max="1000" aria-label="Перемотка"><time id="duration">0:00</time></div>
+</div>
+<div class="volume"><button id="queue" data-icon="queue" title="Очередь"></button><button id="mute" data-icon="volume" title="Включить или выключить звук"></button><input id="level" type="range" aria-label="Громкость" min="0" max="100" value="75"></div>
+</div></footer>
+<audio id="audio" preload="metadata"></audio>
+<div id="popup" hidden></div><div id="toast" role="status" hidden></div>
+<dialog id="importer"><button class="close" data-icon="close" title="Закрыть"></button><h2>Добавить музыку</h2><p>MP3 останутся в этом браузере. Для поиска по артисту используйте имена файлов вида «Исполнитель - Название.mp3».</p>
+<button id="filesBtn">Выбрать MP3</button> <button id="folderBtn">Выбрать папку</button>
+<input type="file" id="files" accept=".mp3" multiple hidden><input type="file" id="folder" webkitdirectory multiple hidden>
+<p id="report"></p></dialog>
+</body></html>
